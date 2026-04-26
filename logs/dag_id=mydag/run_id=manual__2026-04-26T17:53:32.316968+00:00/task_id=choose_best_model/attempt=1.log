@@ -1,0 +1,14 @@
+{"timestamp":"2026-04-26T17:53:34.503666Z","level":"info","event":"DAG bundles loaded: dags-folder, example_dags","logger":"airflow.dag_processing.bundles.manager.DagBundlesManager","filename":"manager.py","lineno":209}
+{"timestamp":"2026-04-26T17:53:34.503972Z","level":"info","event":"Filling up the DagBag from /opt/airflow/dags/mydag.py","logger":"airflow.dag_processing.dagbag.BundleDagBag","filename":"dagbag.py","lineno":469}
+{"timestamp":"2026-04-26T17:53:34.523920Z","level":"info","event":"Task instance is in running state","logger":"task.stdout"}
+{"timestamp":"2026-04-26T17:53:34.524027Z","level":"info","event":" Previous state of the Task instance: TaskInstanceState.QUEUED","logger":"task.stdout"}
+{"timestamp":"2026-04-26T17:53:34.524120Z","level":"info","event":"Current task name:choose_best_model","logger":"task.stdout"}
+{"timestamp":"2026-04-26T17:53:34.524180Z","level":"info","event":"Dag name:mydag","logger":"task.stdout"}
+{"timestamp":"2026-04-26T17:53:34.524780Z","level":"info","event":"Done. Returned value was: inaccurate","logger":"airflow.task.operators.airflow.providers.standard.decorators.branch_python._BranchPythonDecoratedOperator","filename":"python.py","lineno":229}
+{"timestamp":"2026-04-26T17:53:34.524831Z","level":"info","event":"Branch into inaccurate","logger":"airflow.task.operators.airflow.providers.standard.decorators.branch_python._BranchPythonDecoratedOperator","filename":"branch.py","lineno":40}
+{"timestamp":"2026-04-26T17:53:34.524900Z","level":"info","event":"Following branch {'inaccurate'}","logger":"airflow.task.operators.airflow.providers.standard.decorators.branch_python._BranchPythonDecoratedOperator","filename":"skipmixin.py","lineno":124}
+{"timestamp":"2026-04-26T17:53:34.524958Z","level":"info","event":"Skipping tasks [('accurate', -1)]","logger":"airflow.task.operators.airflow.providers.standard.decorators.branch_python._BranchPythonDecoratedOperator","filename":"skipmixin.py","lineno":163}
+{"timestamp":"2026-04-26T17:53:34.528096Z","level":"info","event":"Skipping downstream tasks.","logger":"task","filename":"task_runner.py","lineno":1288}
+{"timestamp":"2026-04-26T17:53:34.537094Z","level":"info","event":"Task instance in success state","logger":"task.stdout"}
+{"timestamp":"2026-04-26T17:53:34.537157Z","level":"info","event":" Previous state of the Task instance: TaskInstanceState.RUNNING","logger":"task.stdout"}
+{"timestamp":"2026-04-26T17:53:34.537204Z","level":"info","event":"Task operator:<Task(_BranchPythonDecoratedOperator): choose_best_model>","logger":"task.stdout"}
