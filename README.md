@@ -1,6 +1,6 @@
 # Airflow V2 - Model Training Pipeline
 
-A containerized Apache Airflow 3.2.1 setup for automated machine learning model training and selection workflows using Docker Compose with PostgreSQL and Redis.
+A containerized Apache Airflow 3.2.1 setup for automated machine learning model training and selection workflows using Colima (Container Runtimes on macOS) with Docker Compose, PostgreSQL, and Redis.
 
 ## 📋 Table of Contents
 
@@ -9,6 +9,7 @@ A containerized Apache Airflow 3.2.1 setup for automated machine learning model 
 - [Architecture](#architecture)
 - [Workflows](#workflows)
 - [Getting Started](#getting-started)
+- [Colima Setup](#colima-setup)
 - [Running the Project](#running-the-project)
 - [Configuration](#configuration)
 
@@ -144,9 +145,11 @@ Step 4: Execute Path
 
 ### Prerequisites
 
-- Docker & Docker Compose
+- **Colima** (Container Runtimes on macOS) - lightweight alternative to Docker Desktop
+- **Docker CLI** and **Docker Compose** (compatible with Colima)
 - Python 3.8+ (for local development)
 - 4GB+ RAM available for containers
+- macOS 11+ with Apple Silicon or Intel processor
 
 ### Initial Setup
 
@@ -166,33 +169,137 @@ Step 4: Execute Path
    python -c "from cryptography.fernet import Fernet; print('FERNET_KEY=' + Fernet.generate_key().decode())" >> .env
    ```
 
+## 🐋 Colima Setup
+
+Colima is a lightweight container runtime for macOS that provides Docker CLI compatibility without the resource overhead of Docker Desktop.
+
+### Install Colima
+
+#### Using Homebrew (Recommended)
+```bash
+brew install colima
+brew install docker docker-compose
+```
+
+#### Manual Installation
+Download from: [Colima Releases](https://github.com/abiosoft/colima/releases)
+
+### Start Colima
+
+**First Time Setup:**
+```bash
+# Start Colima with 4GB memory and 2 CPUs
+colima start --memory 4 --cpu 2
+
+# Verify installation
+docker ps
+```
+
+**Subsequent Starts:**
+```bash
+# Start Colima (uses previous configuration)
+colima start
+
+# Check status
+colima status
+```
+
+### Colima Configuration
+
+Edit `~/.colima/default/colima.yaml` to customize:
+```yaml
+cpu: 2
+memory: 4
+disk: 50
+runtime: docker  # or containerd
+```
+
+Apply changes:
+```bash
+colima start --edit
+```
+
+### Stop Colima
+
+```bash
+# Gracefully stop Colima
+colima stop
+
+# Force stop (if needed)
+colima stop --force
+```
+
+### Troubleshooting Colima
+
+| Issue | Solution |
+|-------|----------|
+| `Cannot connect to Docker daemon` | Run `colima start` |
+| `Colima not starting` | Check logs: `colima logs` |
+| `Connection timeout` | Restart: `colima stop && colima start` |
+| `Volume mount issues` | Ensure paths are within `$HOME` (Colima limitation) |
+
+### Colima vs Docker Desktop
+
+| Feature | Colima | Docker Desktop |
+|---------|--------|----------------|
+| **Memory Usage** | ~200MB idle | ~500MB+ idle |
+| **CPU Overhead** | Minimal | Higher |
+| **Cost** | Free & Open Source | Free (Personal) / Paid (Pro) |
+| **macOS Support** | 11+ | 11+ |
+| **Performance** | Optimized for M1/M2 | Good |
+| **GUI** | CLI only | Full UI |
+| **Kubernetes** | Can enable | Built-in |
+
+**Benefits for this project:**
+- ✅ Lighter resource footprint
+- ✅ Faster startup on Apple Silicon
+- ✅ Perfect for local development
+- ✅ Full Docker Compose compatibility
+
 ## 🏃 Running the Project
 
-### Using Docker Compose
+### Using Docker Compose with Colima
 
-1. **Initialize the database**
+1. **Ensure Colima is running**
    ```bash
-   docker-compose up airflow-init
+   colima start
+   docker ps  # Verify connection
    ```
 
-2. **Start all services**
+2. **Initialize the database**
    ```bash
-   docker-compose up -d
+   docker compose up airflow-init
    ```
 
-3. **Access Airflow Web UI**
+3. **Start all services**
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Access Airflow Web UI**
    - URL: http://localhost:8080
    - Username: `airflow`
    - Password: `airflow`
 
-4. **View DAG Logs**
+5. **View DAG Logs**
    ```bash
    tail -f logs/dag_id=mydag/run_id=*/task_id=*/logs.txt
    ```
 
-5. **Stop services**
+6. **Check container status**
    ```bash
-   docker-compose down
+   docker compose ps
+   docker compose logs airflow-scheduler  # View scheduler logs
+   ```
+
+7. **Stop services**
+   ```bash
+   docker compose down
+   ```
+
+8. **Stop Colima** (when done with development)
+   ```bash
+   colima stop
    ```
 
 ### Using Virtual Environment (Local Development)
@@ -262,12 +369,36 @@ PostgreSQL runs on `localhost:5432`:
 
 ## 🔧 Troubleshooting
 
+### Common Issues
+
 | Issue | Solution |
 |-------|----------|
-| Containers won't start | Check Docker daemon is running; verify disk space |
-| Port 8080 already in use | Change port in docker-compose.yaml or kill process |
-| Database connection errors | Ensure postgres service is healthy: `docker-compose ps` |
-| Task failures | Check logs: `docker-compose logs airflow-scheduler` |
+| `Cannot connect to Docker daemon` | Start Colima: `colima start` |
+| Containers won't start | Verify Colima running: `colima status`; check disk space |
+| Port 8080 already in use | Change port in docker-compose.yaml or kill process: `lsof -i :8080` |
+| Database connection errors | Ensure postgres healthy: `docker compose ps` |
+| Task failures | Check logs: `docker compose logs airflow-scheduler` |
+| Colima socket error (`ENOENT`) | Restart Colima: `colima stop && colima start` |
+| Volume permissions denied | Ensure paths under `$HOME`; set correct AIRFLOW_UID |
+
+### Quick Diagnostics
+
+```bash
+# Check Colima status
+colima status
+
+# View Colima logs
+colima logs
+
+# List running containers
+docker ps
+
+# Inspect specific container
+docker inspect <container_id>
+
+# Check resource usage
+colima stats
+```
 
 ## 📝 Notes
 
@@ -276,13 +407,19 @@ PostgreSQL runs on `localhost:5432`:
 - **Redis** acts as the message broker for task distribution
 - DAGs are automatically discovered from the `dags/` folder
 - Logs are persisted in the `logs/` directory
+- **Colima** runs as lightweight container runtime, significantly reducing memory/CPU overhead
+- All file paths must be within `$HOME` directory for Colima volume mounts
+- Consider increasing Colima memory if DAGs are memory-intensive: `colima start --memory 8`
 
 ## 📚 Resources
 
 - [Apache Airflow Documentation](https://airflow.apache.org/docs/)
 - [Airflow Docker Stack](https://airflow.apache.org/docs/docker-stack/)
 - [DAG Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
+- [Colima GitHub Repository](https://github.com/abiosoft/colima)
+- [Colima Documentation](https://github.com/abiosoft/colima#readme)
 
 ---
 
-**Last Updated**: April 26, 2026
+**Last Updated**: May 3, 2026  
+**Container Runtime**: Colima (Lightweight container runtime for macOS)

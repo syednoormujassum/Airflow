@@ -1,0 +1,6 @@
+using colima 
+
+colima start 
+localhost:8080
+
+colima stop 
